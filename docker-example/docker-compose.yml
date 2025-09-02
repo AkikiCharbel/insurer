@@ -1,0 +1,135 @@
+version: "3.8"
+#
+# Services definitions
+#
+services:
+
+  abiroot-laravel-app:
+    image: kooldev/php:8.2-nginx
+    container_name: abiroot-laravel-app
+    environment:
+      ASUSER: "${KOOL_ASUSER:-0}"
+      UID: "${UID:-0}"
+    volumes:
+      - .:/app:delegated
+    networks:
+      - kool_local
+      - kool_global
+
+  abiroot-laravel-gateway:
+    build:
+      context: .
+      dockerfile: docker/local/nginx.Dockerfile
+    container_name: abiroot-laravel-gateway
+    restart: always
+    networks:
+      - kool_global
+      - kool_local
+    volumes:
+      - ./docker/local/nginx-gw.conf:/etc/nginx/nginx.conf
+    ports:
+      - "80:80"
+      - "443:443"
+
+  abiroot-laravel-database:
+    image: mysql/mysql-server:8.0
+    container_name: abiroot-laravel-database
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+      - "${KOOL_DATABASE_PORT:-3306}:3306"
+    environment:
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD-rootpass}"
+      MYSQL_DATABASE: "${DB_DATABASE-database}"
+      MYSQL_USER: "${DB_USERNAME-user}"
+      MYSQL_PASSWORD: "${DB_PASSWORD-pass}"
+      MYSQL_ALLOW_EMPTY_PASSWORD: 1
+    volumes:
+      - database:/var/lib/mysql:delegated
+    networks:
+      - kool_global
+      - kool_local
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping"]
+    entrypoint: sh -c "
+        echo 'Creating initial databases...';
+        /entrypoint.sh --default-authentication-plugin=mysql_native_password &
+        sleep 10;
+        echo 'Creating test database...';
+        mysql -u root -p${DB_PASSWORD-pass} -e 'CREATE DATABASE IF NOT EXISTS ${DB_DATABASE_TEST-test_laravel}';
+        wait
+        "
+      # do not use in production!
+
+  abiroot-laravel-mailhog:
+      # Official Docker Image: https://hub.docker.com/r/mailhog/mailhog/
+      image: mailhog/mailhog:latest
+      container_name: abiroot-laravel-mailhog
+      restart: unless-stopped
+      environment:
+          - MH_STORAGE=maildir
+      ports:
+          - "8025:8025"
+      expose:
+        - 1025
+        - 8025
+      networks:
+          - kool_local
+
+  abiroot-laravel-memcached:
+      image: 'memcached:alpine'
+      ports:
+          - '${FORWARD_MEMCACHED_PORT:-11211}:11211'
+      networks:
+          - kool_local
+
+  abiroot-laravel-swagger-ui:
+      image: swaggerapi/swagger-ui
+      container_name: abiroot-laravel-swagger-ui
+      restart: always
+      volumes:
+          - ./openapi:/usr/share/nginx/html/swagger
+      environment:
+          API_URL: swagger/laravel-abiroot.yaml
+      networks:
+        - kool_global
+      ports:
+          - "8080:8080"
+
+  abiroot-laravel-cache:
+    image: redis:7-alpine
+    volumes:
+      - cache:/data:delegated
+    healthcheck:
+      start_period: 5s
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 3
+    networks:
+      - kool_local
+      - kool_global
+
+  abiroot-laravel-node:
+    image: kooldev/node:20
+    command: ["yarn", "dev"]
+    ports:
+      - "3001:3001"
+    volumes:
+      - .:/app:delegated
+    networks:
+      - kool_local
+      - kool_global
+
+#
+# Networks definitions
+#
+networks:
+  kool_local:
+  kool_global:
+    external: true
+    name: "${KOOL_GLOBAL_NETWORK:-kool_global}"
+
+volumes:
+  database:
+  cache:

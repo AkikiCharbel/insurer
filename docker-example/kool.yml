@@ -1,0 +1,35 @@
+# Here you can define shortcuts and aliases to common tasks (commands)
+# you will run in your local environment or CI or deploy.
+#  Use the scripts defined below with:
+#    $ kool run <script>
+# Learn more at: https://kool.dev/docs/getting-started/how-it-works#koolyml
+scripts:
+  composer: kool exec abiroot-laravel-app composer
+  artisan: kool exec abiroot-laravel-app php artisan
+  pest: kool exec abiroot-laravel-app php ./vendor/bin/pest
+  phpstan: kool exec abiroot-laravel-app php ./vendor/bin/phpstan analyse
+  pint: kool exec abiroot-laravel-app php ./vendor/bin/pint
+  openapi:generate: kool run composer openapi
+  openapi:validate:
+    - docker run --rm -v $PWD/openapi:/openapi jeanberu/swagger-cli swagger-cli validate /openapi/laravel-abiroot.yaml
+  setup:
+    - kool run before-start
+    - docker-compose build --no-cache
+    - kool start --rebuild
+    - kool run composer install
+    - kool run artisan key:generate
+    - kool run openapi:generate
+    - kool run artisan migrate:fresh --seed
+    - kool run artisan storage:link
+    - kool run artisan optimize:clear
+  reset:
+    - kool run composer install
+    - kool run artisan migrate:fresh --seed
+    - kool run artisan optimize:clear
+  before-start:
+    - kool docker kooldev/bash -c "cp .env.example .env"
+  # CLI access to MySQL
+  mysql: kool exec -e MYSQL_PWD=$DB_PASSWORD database mysql -u $DB_USERNAME $DB_DATABASE
+  mysql-test: kool exec -e MYSQL_PWD=$DB_PASSWORD database mysql -u $DB_USERNAME $DB_DATABASE_TEST
+  # yarn - helpers for JS handling
+  yarn: kool docker kooldev/node:20 yarn

@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "Insurer API",
+    "description": "Postman collection for Insurer Policies API (Policies currently open; optional JWT token capture via /api/auth/login).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "noauth" },
+  "item": [
+    {
+      "name": "Auth",
+      "auth": { "type": "noauth" },
+      "item": [
+        {
+          "name": "Login (capture token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5222/api/auth/login",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5222",
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  try {",
+                  "    const data = pm.response.json();",
+                  "    if (data && data.token) {",
+                  "      pm.collectionVariables.set('token', data.token);",
+                  "      pm.test('Token captured', function () { pm.expect(data.token).to.be.a('string'); });",
+                  "    }",
+                  "  } catch (e) { /* ignore parse errors */ }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Policies",
+      "auth": { "type": "noauth" },
+      "item": [
+        {
+          "name": "List Policies (paged)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5222/api/policies?pageNumber={{pageNumber}}&pageSize={{pageSize}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5222",
+              "path": ["api", "policies"],
+              "query": [
+                { "key": "pageNumber", "value": "{{pageNumber}}" },
+                { "key": "pageSize", "value": "{{pageSize}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Policy by Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5222/api/policies/{{policyId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5222",
+              "path": ["api", "policies", "{{policyId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Family Policy\",\n  \"description\": \"Covers family members\",\n  \"effectiveDate\": \"2025-01-01T00:00:00Z\",\n  \"expiryDate\": \"2026-01-01T00:00:00Z\",\n  \"policyType\": \"{{policyType}}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5222/api/policies",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5222",
+              "path": ["api", "policies"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created (201)', function () { pm.expect(pm.response.code).to.eql(201); });",
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && (res.id || res.ID || res.Id)) {",
+                  "    const id = res.id || res.ID || res.Id;",
+                  "    pm.collectionVariables.set('policyId', id);",
+                  "  }",
+                  "} catch (e) { /* ignore parse errors */ }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Policy",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Family Policy (Updated)\",\n  \"description\": \"Covers family members - updated\",\n  \"effectiveDate\": \"2025-01-01T00:00:00Z\",\n  \"expiryDate\": \"2026-06-01T00:00:00Z\",\n  \"policyType\": \"{{policyType}}\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:5222/api/policies/{{policyId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5222",
+              "path": ["api", "policies", "{{policyId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Policy",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5222/api/policies/{{policyId}}",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5222",
+              "path": ["api", "policies", "{{policyId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "token", "value": "" },
+    { "key": "pageNumber", "value": "1" },
+    { "key": "pageSize", "value": "10" },
+    { "key": "policyId", "value": "1" },
+    { "key": "policyType", "value": "1a111111-1111-1111-1111-111111111111" }
+  ]
+}

@@ -5,6 +5,14 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Insurer.Tests", "Insurer.Tests\Insurer.Tests.csproj", "{9DE1B6C7-EABB-4316-96F1-DF330F70CE33}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Insurer.Api", "Insurer.Api\Insurer.Api.csproj", "{13813E1B-20A1-4368-9134-78B4DEA00A22}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Insurer.Application", "Insurer.Application\Insurer.Application.csproj", "{FFB7000F-B1EC-4F37-A896-0AFA2B2C7FBA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Insurer.Domain", "Insurer.Domain\Insurer.Domain.csproj", "{C95761C5-CD40-4802-8131-398CE9910970}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Insurer.Infrastructure", "Insurer.Infrastructure\Insurer.Infrastructure.csproj", "{CF89D1AC-BC74-41E4-BA64-1DDCDBE92B11}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +26,21 @@ Global
 		{9DE1B6C7-EABB-4316-96F1-DF330F70CE33}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9DE1B6C7-EABB-4316-96F1-DF330F70CE33}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9DE1B6C7-EABB-4316-96F1-DF330F70CE33}.Release|Any CPU.Build.0 = Release|Any CPU
+		{13813E1B-20A1-4368-9134-78B4DEA00A22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{13813E1B-20A1-4368-9134-78B4DEA00A22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{13813E1B-20A1-4368-9134-78B4DEA00A22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{13813E1B-20A1-4368-9134-78B4DEA00A22}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FFB7000F-B1EC-4F37-A896-0AFA2B2C7FBA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FFB7000F-B1EC-4F37-A896-0AFA2B2C7FBA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FFB7000F-B1EC-4F37-A896-0AFA2B2C7FBA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FFB7000F-B1EC-4F37-A896-0AFA2B2C7FBA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C95761C5-CD40-4802-8131-398CE9910970}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C95761C5-CD40-4802-8131-398CE9910970}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C95761C5-CD40-4802-8131-398CE9910970}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C95761C5-CD40-4802-8131-398CE9910970}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CF89D1AC-BC74-41E4-BA64-1DDCDBE92B11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CF89D1AC-BC74-41E4-BA64-1DDCDBE92B11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CF89D1AC-BC74-41E4-BA64-1DDCDBE92B11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CF89D1AC-BC74-41E4-BA64-1DDCDBE92B11}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
